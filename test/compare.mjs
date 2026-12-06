@@ -40,7 +40,7 @@ for (const c of CASES) {
   await pg.goto(`http://localhost:${port}${c.page}`, { waitUntil: 'load' });
   await new Promise((r) => setTimeout(r, 800));
   const handles = await pg.$$(c.sel);
-  let el = handles[0]; console.log(c.name, handles.length);
+  let el = c.match ? undefined : handles[0]; console.log(c.name, handles.length);
   if (c.match) for (const h of handles) { if ((await h.evaluate((e) => e.textContent)).includes(c.match)) { el = h; break; } }
   if (!el) throw new Error(`${c.name}: 블로그 ${c.page} 에서 ${c.sel} 를 찾지 못했다`);
   // 블로그 쪽 figure 에서 "크게 보기" 버튼은 숨긴다(서비스 결과에는 없다)

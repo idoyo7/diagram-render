@@ -116,7 +116,7 @@ export function normalize({ kind, spec, format = 'png', width, theme = 'light' }
 function animCanon(kind, s) {
   const a = ANIM[kind]; const o = {};
   if (a.variants) o.variant = s.variant ?? a.def;
-  if (typeof s.caption === 'string' && s.caption.trim()) o.caption = s.caption;
+  if (typeof s.caption === 'string' && s.caption.trim()) o.caption = s.caption.replace(/\r\n?/g, '\n');
   return o;
 }
 

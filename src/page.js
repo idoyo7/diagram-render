@@ -80,7 +80,7 @@ html.dark body { background: #111111; color: #f2f2ef; }
 // transition/animation 끄기는 스크린샷이 전환 중간에 찍힐 여지를 없애는 보험이다.
 export const ANIM_EXTRA = `
 #root figure * { transition: none !important; animation: none !important; }
-#root > figure > figcaption { margin-top: 8px; text-align: center; font-size: 14px; line-height: 20px; color: #6a7282; }
+#root > figure > figcaption { margin-top: 8px; text-align: center; font-size: 14px; line-height: 20px; color: #6a7282; overflow-wrap: anywhere; }
 html.dark #root > figure > figcaption { color: #99a1af; }
 `;
 

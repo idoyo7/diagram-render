@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
-import { normalize, ANIM } from '../src/spec.js';
+import { normalize, cacheKey, ANIM } from '../src/spec.js';
 import { buildHtml, ANIM_EXTRA } from '../src/page.js';
 
 const PORT = 18991, BASE = `http://127.0.0.1:${PORT}`;
@@ -150,6 +150,9 @@ test('애니메이션 5종 정규화: 기본 variant·alt·공백 caption 은 �
   assert.deepEqual(normalize({ kind: 'cfstl', spec: {} }).spec, { variant: 'latency' });
   assert.deepEqual(normalize({ kind: 'rrev', spec: '{"alt":"x"}' }).spec, { variant: 'handoff' });
   assert.deepEqual(normalize({ kind: 'mnode', spec: { variant: 'multi', caption: ' c ' } }).spec, { variant: 'multi', caption: ' c ' });
+  // CRLF·단독 CR 과 LF 캡션은 같은 캐시 키
+  const k = (caption) => cacheKey(normalize({ kind: 'rrev', spec: { caption } }), 'e');
+  assert.equal(k('가\r\n나\r다'), k('가\n나\n다'));
 });
 
 test('기존 6종 HTML 은 애니메이션 전용 CSS 를 싣지 않는다(SVG 바이트 불변), 5종은 싣고 figcaption 을 항상 낸다', () => {
