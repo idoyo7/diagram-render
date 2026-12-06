@@ -21,9 +21,15 @@ const CASES = [
   { name: 'seq-zfs', page: '/media-nas/03-zfs-truenas-architecture/', sel: 'figure.vm-seq', kind: 'seq', spec: 'test/samples/seq-zfs.json', match: '쓰기는 메모리의 dirty 버퍼' },
   { name: 'lane-truenas', page: '/media-nas/01-truenas-performance-range/', sel: 'figure.vm-lane', kind: 'lane', spec: 'test/samples/lane-truenas.json', match: '200GbE 한 포트를 넘는 대역' },
   { name: 'kpis-vmagent', page: '/monitoring/victoriametrics-operations/05-vmagent-az-split/', sel: '.vm-kpis', kind: 'kpis', spec: 'test/samples/kpis-vmagent.json' },
+  // 애니메이션 5종: 블로그도 reduced-motion 정지 프레임을 그린다. 한 페이지에 둘 이상이면 data-variant 로 고른다.
+  { name: 'bscore', page: '/karpenter/13-consolidation-models/', sel: 'figure.vm-bscore', kind: 'bscore', spec: 'test/samples/bscore.json' },
+  { name: 'cfstl', page: '/k8s-features/02-cpu-throttling/', sel: 'figure.vm-cfstl[data-variant="threads"]', kind: 'cfstl', spec: 'test/samples/cfstl.json' },
+  { name: 'mnode', page: '/karpenter/13-consolidation-models/', sel: 'figure.vm-mnode[data-variant="multi"]', kind: 'mnode', spec: 'test/samples/mnode.json' },
+  { name: 'rrev', page: '/rollouts/01-canary-step-analysisrun/', sel: 'figure.vm-rrev', kind: 'rrev', spec: 'test/samples/rrev.json' },
+  { name: 'rstep', page: '/rollouts/02-rollback-window-weight/', sel: 'figure.vm-rstep[data-variant="rollback"]', kind: 'rstep', spec: 'test/samples/rstep.json' },
 ];
 
-const browser = await puppeteer.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-gpu'] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-gpu'] });
 const rows = [];
 for (const c of CASES) {
   const pg = await browser.newPage();
@@ -36,6 +42,7 @@ for (const c of CASES) {
   const handles = await pg.$$(c.sel);
   let el = handles[0]; console.log(c.name, handles.length);
   if (c.match) for (const h of handles) { if ((await h.evaluate((e) => e.textContent)).includes(c.match)) { el = h; break; } }
+  if (!el) throw new Error(`${c.name}: 블로그 ${c.page} 에서 ${c.sel} 를 찾지 못했다`);
   // 블로그 쪽 figure 에서 "크게 보기" 버튼은 숨긴다(서비스 결과에는 없다)
   await pg.addStyleTag({ content: '.vm-expand-btn, [class*="expand"] button, .flow-expand { display:none !important }' });
   // 스크롤·레이아웃 영향을 없애려고 대상만 좌상단에 고정 배치한 뒤 찍는다(폭은 원래 렌더 폭 유지).
@@ -48,6 +55,7 @@ for (const c of CASES) {
   const width = Math.round(box.width) + 8; // 서비스 #root 는 padding 4px
   const spec = JSON.parse(readFileSync(c.spec, 'utf8'));
   const res = await fetch(`${base}/render`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: c.kind, spec, format: 'png', width }) });
+  if (!res.ok) throw new Error(`${c.name}: 서비스 응답 ${res.status} ${await res.text()}`);
   const svcPng = Buffer.from(await res.arrayBuffer());
   writeFileSync(join(out, `${c.name}-svc.png`), svcPng);
   // 픽셀 비교: 서비스 이미지에서 4px(=8 device px) 패딩을 잘라 블로그 element 와 겹친다.

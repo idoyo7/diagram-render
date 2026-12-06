@@ -20,7 +20,8 @@ def encode(spec_text: str) -> str:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file", help="spec JSON 파일, - 면 stdin")
-    ap.add_argument("--kind", choices=["flow", "seq", "lane", "kpis", "badge", "bar"])
+    ap.add_argument("--kind", choices=["flow", "seq", "lane", "kpis", "badge", "bar",
+                                       "bscore", "cfstl", "mnode", "rrev", "rstep"])
     ap.add_argument("--base", default="http://localhost:8080")
     ap.add_argument("--fmt", choices=["png", "svg"], default="png")
     ap.add_argument("--width", type=int)
