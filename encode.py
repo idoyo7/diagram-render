@@ -3,7 +3,7 @@
 
 사용:
   python3 encode.py spec.json                     # src 문자열만 출력
-  python3 encode.py spec.json --kind flow --base https://diagram.makgol.com \\
+  python3 encode.py spec.json --kind flow --base http://127.0.0.1:18081 \\   # 내부 전용: kubectl port-forward 주소
                     [--fmt png] [--width 900] [--theme dark]   # 완성된 URL / 마크다운 출력
   cat spec.json | python3 encode.py - --kind kpis --base http://localhost:8080 --md
 """
