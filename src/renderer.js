@@ -2,7 +2,7 @@
 // 페이지는 네트워크를 전부 막는다(SSRF·외부 유출 차단) — HTML 은 우리가 만든 것만 setContent 로 넣는다.
 import puppeteer from 'puppeteer-core';
 import { buildHtml } from './page.js';
-import { BadRequest } from './spec.js';
+import { BadRequest, SVG_KINDS } from './spec.js';
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 const TIMEOUT_MS = +process.env.RENDER_TIMEOUT_MS || 15000;
@@ -49,7 +49,7 @@ export async function render(n) {
     await page.setViewport({ width: Math.max(n.width + 16, 1280), height: 800, deviceScaleFactor: n.format === 'png' ? 2 : 1 });
     const job = (async () => {
       await page.setContent(buildHtml(n), { waitUntil: 'load', timeout: TIMEOUT_MS });
-      if (['flow', 'seq', 'lane'].includes(n.kind)) await page.waitForSelector('#root svg', { timeout: TIMEOUT_MS });
+      if (SVG_KINDS.has(n.kind)) await page.waitForSelector('#root svg', { timeout: TIMEOUT_MS });
       await page.evaluate(() => document.fonts.ready);
       const root = await page.$('#root');
       const box = await root.boundingBox();

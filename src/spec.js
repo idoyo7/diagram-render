@@ -2,7 +2,19 @@
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
 
-export const KINDS = ['flow', 'seq', 'lane', 'kpis', 'badge', 'bar'];
+// 애니메이션 도식 5종: 데이터는 엔진 JS 에 박혀 있고 입력은 숏코드 인자(variant·caption·alt)뿐이다.
+// variant 목록은 숏코드 주석이 아니라 엔진 구현을 따른다(mnode 의 cost 는 엔진에 없고, rstep 의 promote 는 있다).
+export const ANIM = {
+  bscore: { variants: null, def: null },
+  cfstl: { variants: ['latency', 'threads', 'burst'], def: 'latency' },
+  mnode: { variants: ['single', 'multi'], def: 'single' },
+  rrev: { variants: ['handoff'], def: 'handoff' },
+  rstep: { variants: ['deploy', 'promote', 'rollback', 'fixed'], def: 'deploy' },
+};
+export const isAnim = (kind) => Object.hasOwn(ANIM, kind);
+export const KINDS = ['flow', 'seq', 'lane', 'kpis', 'badge', 'bar', ...Object.keys(ANIM)];
+// 엔진이 #root 안에 <svg> 를 꽂을 때까지 기다려야 하는 종류
+export const SVG_KINDS = new Set(['flow', 'seq', 'lane', ...Object.keys(ANIM)]);
 export const FORMATS = ['png', 'svg'];
 export const THEMES = ['light', 'dark'];
 export const LIMITS = {
@@ -13,6 +25,7 @@ export const LIMITS = {
   str: 600,                   // 문자열 하나 상한
 };
 const TONES = new Set(['good', 'warn', 'bad', 'info']);
+const XML_BAD = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/; // XML 1.0 Char 밖(짝 없는 서로게이트는 U+FFFD 로 바뀌어 괜찮다)
 
 export class BadRequest extends Error {
   constructor(msg, status = 400) { super(msg); this.status = status; }
@@ -62,6 +75,18 @@ function checkShape(kind, s) {
       s.rows.forEach((r) => need(isObj(r) && typeof r.label === 'string' && Number.isFinite(+r.a), 'bar: row 에 label, a(숫자)가 필요하다'));
       break;
   }
+  if (isAnim(kind)) {
+    // 키 셋뿐이라 모르는 키는 막는다(오타 varient 를 받아 주면 조용히 기본 variant 그림이 나간다).
+    // 메시지에 사용자가 보낸 키·값은 넣지 않는다.
+    const a = ANIM[kind];
+    const allowed = a.variants ? ['variant', 'caption', 'alt'] : ['caption', 'alt'];
+    need(Object.keys(s).every((k) => allowed.includes(k)), `${kind}: 키는 ${allowed.join('|')} 만 받는다`);
+    // cfstl 은 모르는 variant 면 아무것도 안 그려 렌더 슬롯을 시간 초과까지 붙잡는다. 여기서 400 으로 끝낸다.
+    if (s.variant !== undefined) need(a.variants.includes(s.variant), `${kind}: variant 는 ${a.variants.join('|')}`);
+    for (const k of ['caption', 'alt']) need(s[k] === undefined || typeof s[k] === 'string', `${kind}: ${k} 는 문자열`);
+    // XML 1.0 에서 못 쓰는 문자는 XMLSerializer 가 그대로 내보내 깨진 SVG 가 200 으로 캐시된다. 그려지는 caption 만 막는다.
+    need(s.caption === undefined || !XML_BAD.test(s.caption), `${kind}: caption 에 제어문자는 쓸 수 없다`);
+  }
   if (kind === 'kpis' || kind === 'badge') {
     for (const i of s.items) if (i.tone !== undefined && !TONES.has(i.tone)) throw new BadRequest('tone 은 good|warn|bad|info');
   }
@@ -82,7 +107,17 @@ export function normalize({ kind, spec, format = 'png', width, theme = 'light' }
   }
   walk(s);
   checkShape(kind, s);
+  if (isAnim(kind)) s = animCanon(kind, s);
   return { kind, spec: s, format, width: w, theme };
+}
+
+// 같은 그림이면 같은 캐시 키: 기본 variant 를 채우고, 그림에 안 나오는 alt 와 공백뿐인 caption 은 뺀다.
+// (엔진은 caption 이 textContent.trim() 으로 비면 기본 설명을 넣는다)
+function animCanon(kind, s) {
+  const a = ANIM[kind]; const o = {};
+  if (a.variants) o.variant = s.variant ?? a.def;
+  if (typeof s.caption === 'string' && s.caption.trim()) o.caption = s.caption.replace(/\r\n?/g, '\n');
+  return o;
 }
 
 // URL 용: base64url(raw deflate(JSON)). 팽창 폭탄 방지로 maxOutputLength 를 건다.

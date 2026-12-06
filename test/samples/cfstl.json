@@ -1,0 +1,1 @@
+{"variant": "threads", "caption": "limit이 1코어(quota 100ms/period)여도, 코어가 많아 동시 실행이 늘면 그 100ms를 더 빨리 태운다. 1코어는 꽉 채워 안 잘리지만 2코어는 절반·4코어는 ¾ 이 멈춤 — throttle은 CPU 총량이 아니라 병렬도(코어 수)에서 터진다."}

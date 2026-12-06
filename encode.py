@@ -3,7 +3,7 @@
 
 사용:
   python3 encode.py spec.json                     # src 문자열만 출력
-  python3 encode.py spec.json --kind flow --base https://diagram.makgol.com \\
+  python3 encode.py spec.json --kind flow --base http://127.0.0.1:18081 \\   # 내부 전용: kubectl port-forward 주소
                     [--fmt png] [--width 900] [--theme dark]   # 완성된 URL / 마크다운 출력
   cat spec.json | python3 encode.py - --kind kpis --base http://localhost:8080 --md
 """
@@ -20,7 +20,8 @@ def encode(spec_text: str) -> str:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file", help="spec JSON 파일, - 면 stdin")
-    ap.add_argument("--kind", choices=["flow", "seq", "lane", "kpis", "badge", "bar"])
+    ap.add_argument("--kind", choices=["flow", "seq", "lane", "kpis", "badge", "bar",
+                                       "bscore", "cfstl", "mnode", "rrev", "rstep"])
     ap.add_argument("--base", default="http://localhost:8080")
     ap.add_argument("--fmt", choices=["png", "svg"], default="png")
     ap.add_argument("--width", type=int)
