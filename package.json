@@ -1,0 +1,16 @@
+{
+  "name": "diagram-render",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "study-hugo 도식 엔진을 서버에서 렌더해 PNG/SVG 로 돌려주는 서비스 (Outline 위키 <img> 용)",
+  "scripts": {
+    "fetch-engine": "bash scripts/fetch-engine.sh",
+    "start": "node src/server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "26.0.0"
+  },
+  "engines": { "node": ">=20" }
+}

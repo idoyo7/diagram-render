@@ -1,0 +1,4 @@
+{"items":[
+{"label":"전체 트래픽 중 inter-AZ 비중","value":"약 90%","sub":"AZ 간 내부 통신"},
+{"label":"전체 네트워크 사용량 감소","value":"약 13%","sub":"수집 클러스터 전체에 적용할 때의 예상","tone":"good"},
+{"label":"agent 경로의 AZ 간 전송","value":"약 95% 감소","sub":"먼저 적용한 클러스터 · 실측","tone":"good"}]}
