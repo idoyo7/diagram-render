@@ -10,7 +10,9 @@
     "test": "node --test test/api.test.js"
   },
   "dependencies": {
-    "puppeteer-core": "26.0.0"
+    "puppeteer-core": "26.3.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
